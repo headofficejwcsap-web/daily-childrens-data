@@ -1,0 +1,522 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Daily Children's Data - A.P.</title>
+  <style>
+    :root {
+      --primary: #1a56db;
+      --primary-dark: #1e40af;
+      --bg: #f3f4f6;
+      --card: #ffffff;
+      --text: #111827;
+      --muted: #6b7280;
+      --border: #e5e7eb;
+      --success: #059669;
+      --success-bg: #d1fae5;
+      --danger: #dc2626;
+      --danger-bg: #fee2e2;
+      --warn: #b45309;
+      --warn-bg: #fef3c7;
+    }
+    * { box-sizing: border-box; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
+    body { margin: 0; background: var(--bg); color: var(--text); }
+    header {
+      background: linear-gradient(135deg, #1e3a8a, #1d4ed8);
+      color: #fff;
+      padding: 18px 20px;
+      text-align: center;
+      box-shadow: 0 2px 6px rgba(0,0,0,0.12);
+    }
+    header h1 { margin: 0; font-size: 1.45rem; }
+    header p { margin: 4px 0 0; font-size: 0.9rem; opacity: 0.92; }
+    .container { max-width: 1120px; margin: 20px auto; padding: 0 14px; }
+    .tabs { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 16px; }
+    .tab-btn {
+      padding: 10px 18px; border: 1px solid var(--border); background: #fff;
+      border-radius: 8px; cursor: pointer; font-weight: 600; color: var(--muted);
+    }
+    .tab-btn.active { background: var(--primary); color: #fff; border-color: var(--primary); }
+    .card {
+      background: var(--card); border-radius: 10px; padding: 20px;
+      box-shadow: 0 1px 3px rgba(0,0,0,0.08); margin-bottom: 18px;
+    }
+    .hidden { display: none !important; }
+    .form-group { margin-bottom: 14px; }
+    label { display: block; font-weight: 600; margin-bottom: 6px; font-size: 0.92rem; }
+    .req { color: var(--danger); }
+    input, select, textarea {
+      width: 100%; padding: 10px 12px; border: 1px solid #d1d5db;
+      border-radius: 8px; font-size: 0.95rem; background: #fff;
+    }
+    input:focus, select:focus, textarea:focus { outline: none; border-color: var(--primary); }
+    .radio-row { display: flex; gap: 16px; flex-wrap: wrap; }
+    .radio-card {
+      flex: 1; min-width: 220px; border: 1px solid var(--border); padding: 12px;
+      border-radius: 8px; cursor: pointer; display: flex; align-items: center; gap: 10px;
+    }
+    .radio-card input { width: auto; }
+    .btn {
+      padding: 10px 18px; border: none; border-radius: 8px; cursor: pointer;
+      font-weight: 600; font-size: 0.95rem;
+    }
+    .btn-primary { background: var(--primary); color: #fff; }
+    .btn-primary:hover { background: var(--primary-dark); }
+    .btn-primary:disabled { opacity: 0.65; cursor: not-allowed; }
+    .btn-secondary { background: #e5e7eb; color: var(--text); }
+    .kpi-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 12px; margin-bottom: 16px; }
+    .kpi { background: #f9fafb; border: 1px solid var(--border); border-radius: 10px; padding: 14px; text-align: center; }
+    .kpi .num { font-size: 1.8rem; font-weight: 700; }
+    .kpi .lbl { font-size: 0.85rem; color: var(--muted); margin-top: 4px; }
+    .badge { padding: 4px 10px; border-radius: 999px; font-size: 0.78rem; font-weight: 600; display: inline-block; }
+    .badge-ok { background: var(--success-bg); color: var(--success); }
+    .badge-pending { background: var(--danger-bg); color: var(--danger); }
+    .toolbar { display: flex; gap: 10px; flex-wrap: wrap; margin-bottom: 12px; align-items: center; }
+    .toolbar input, .toolbar select { width: auto; min-width: 180px; }
+    table { width: 100%; border-collapse: collapse; font-size: 0.88rem; }
+    th, td { padding: 10px; border-bottom: 1px solid var(--border); text-align: left; }
+    th { background: #f9fafb; font-weight: 600; }
+    .table-wrap { overflow-x: auto; }
+    .alert { padding: 12px; border-radius: 8px; margin-bottom: 14px; font-weight: 500; }
+    .alert-success { background: var(--success-bg); color: var(--success); }
+    .alert-error { background: var(--danger-bg); color: var(--danger); }
+    .alert-warn { background: var(--warn-bg); color: var(--warn); }
+    .progress-bar { height: 10px; background: #e5e7eb; border-radius: 999px; overflow: hidden; margin-top: 6px; }
+    .progress-fill { height: 100%; background: var(--success); transition: width 0.3s; }
+  </style>
+</head>
+<body>
+  <header>
+    <h1>Daily Children's Data</h1>
+    <p>Juvenile Welfare, Correctional Services &amp; Welfare of Street Children, A.P.</p>
+  </header>
+
+  <div class="container">
+    <div id="configWarning" class="alert alert-warn hidden">
+      Please open <code>index.html</code> in a text editor and replace <code>YOUR_DEPLOYMENT_ID</code> inside <code>API_URL</code> with your deployed Google Apps Script Web App URL.
+    </div>
+
+    <div class="tabs" id="tabBar">
+      <button class="tab-btn active" data-tab="form" onclick="showTab('form')">Daily Entry Form</button>
+      <button class="tab-btn hod-only hidden" data-tab="dashboard" onclick="showTab('dashboard')">Dashboard (Submitted / Not Submitted)</button>
+      <button class="tab-btn hod-only hidden" data-tab="records" onclick="showTab('records')">Already Entered Data</button>
+    </div>
+
+    <div id="statusMsg" class="alert hidden"></div>
+
+    <!-- TAB 1: FORM (Visible on both Public and HOD links) -->
+    <div id="tab-form" class="card">
+      <form id="entryForm" onsubmit="handleSubmit(event)">
+        <div class="form-group">
+          <label>Date <span class="req">*</span></label>
+          <input type="date" id="entryDate" required />
+        </div>
+
+        <div class="form-group">
+          <label>1. Email Address <span class="req">*</span></label>
+          <input type="email" id="email" placeholder="example@gmail.com" required />
+        </div>
+
+        <div class="form-group">
+          <label>2. Institution Category <span class="req">*</span></label>
+          <div class="radio-row">
+            <label class="radio-card">
+              <input type="radio" name="category" value="Government Home" onchange="toggleCategory()" required />
+              Government Home
+            </label>
+            <label class="radio-card">
+              <input type="radio" name="category" value="NGO Run Open Shelter" onchange="toggleCategory()" required />
+              NGO Run Open Shelter
+            </label>
+          </div>
+        </div>
+
+        <div id="dynamicFields" class="hidden">
+          <div class="form-group">
+            <label id="lblInstitution">Institution Name <span class="req">*</span></label>
+            <select id="institution" required></select>
+          </div>
+
+          <div class="form-group">
+            <label id="lblTotal">Total Population today <span class="req">*</span></label>
+            <input type="number" id="total" min="0" required />
+          </div>
+
+          <div class="form-group">
+            <label id="lblAdmitted">No. of Children admission - Yesterday <span class="req">*</span></label>
+            <input type="number" id="admitted" min="0" value="0" required />
+          </div>
+
+          <div class="form-group">
+            <label id="lblReleased">No. of Children released on bail - Yesterday <span class="req">*</span></label>
+            <input type="number" id="released" min="0" value="0" required />
+          </div>
+
+          <div class="form-group">
+            <label id="lblRemarks">Remarks</label>
+            <textarea id="remarks" rows="3" placeholder="Optional remarks..."></textarea>
+          </div>
+
+          <button type="submit" id="submitBtn" class="btn btn-primary">Submit Daily Data</button>
+        </div>
+      </form>
+    </div>
+
+    <!-- TAB 2: DASHBOARD (HOD Link Only) -->
+    <div id="tab-dashboard" class="card hidden">
+      <div class="toolbar">
+        <label style="margin:0;">Report Date:</label>
+        <input type="date" id="dashDate" onchange="renderDashboard()" />
+        <select id="dashCategory" onchange="renderDashboard()">
+          <option value="ALL">All Categories</option>
+          <option value="Government Home">Government Home (16)</option>
+          <option value="NGO Run Open Shelter">NGO Run Open Shelter (7)</option>
+        </select>
+        <select id="dashStatus" onchange="renderDashboard()">
+          <option value="ALL">All Statuses</option>
+          <option value="Submitted">Submitted</option>
+          <option value="Not Submitted">Not Submitted</option>
+        </select>
+        <button class="btn btn-secondary" onclick="loadHodData()">Refresh</button>
+      </div>
+
+      <div class="kpi-grid">
+        <div class="kpi"><div class="num" id="kpiTotal">0</div><div class="lbl">Total Institutions</div></div>
+        <div class="kpi"><div class="num" style="color:var(--success)" id="kpiSub">0</div><div class="lbl">Submitted</div></div>
+        <div class="kpi"><div class="num" style="color:var(--danger)" id="kpiPend">0</div><div class="lbl">Not Submitted</div></div>
+        <div class="kpi"><div class="num" style="color:var(--primary)" id="kpiStrength">0</div><div class="lbl">Total Children Strength</div></div>
+      </div>
+
+      <div style="margin-bottom:14px;">
+        <div style="display:flex; justify-content:space-between; font-size:0.85rem; font-weight:600;">
+          <span>Submission Progress</span>
+          <span id="progressPct">0%</span>
+        </div>
+        <div class="progress-bar"><div class="progress-fill" id="progressFill" style="width:0%"></div></div>
+      </div>
+
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>#</th>
+              <th>Institution Name</th>
+              <th>Category</th>
+              <th>Status</th>
+              <th>Total Today</th>
+              <th>Admitted</th>
+              <th>Released / Restored</th>
+              <th>Action</th>
+            </tr>
+          </thead>
+          <tbody id="dashBody"></tbody>
+        </table>
+      </div>
+    </div>
+
+    <!-- TAB 3: ALREADY ENTERED DATA (HOD Link Only) -->
+    <div id="tab-records" class="card hidden">
+      <div class="toolbar">
+        <input type="text" id="recSearch" placeholder="Search home, email, remarks..." oninput="renderRecords()" style="flex:1;" />
+        <input type="date" id="recDate" onchange="renderRecords()" />
+        <button class="btn btn-secondary" onclick="exportCSV()">Export CSV</button>
+        <button class="btn btn-secondary" onclick="loadHodData()">Refresh</button>
+      </div>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>Date</th>
+              <th>Email</th>
+              <th>Category</th>
+              <th>Institution Name</th>
+              <th>Total</th>
+              <th>Admitted</th>
+              <th>Released</th>
+              <th>Remarks</th>
+            </tr>
+          </thead>
+          <tbody id="recBody"></tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    // STEP 1: Paste your deployed Google Apps Script Web App URL here
+    const API_URL = 'https://script.google.com/macros/s/AKfycbxaxa0hyiRrgp2LZf2IYezz5kOiHaBg2cFpmselDPgo2sDu38C1CkxwQRGEqnfsdxDj/exec';
+
+    const INSTITUTIONS = [
+      // 16 Government Homes
+      { name: 'GOVT. CHILDREN HOME FOR BOYS - VISAKHAPATNAM', category: 'Government Home' },
+      { name: 'GOVT. CHILDREN HOME FOR BOYS - ELURU', category: 'Government Home' },
+      { name: 'GOVT. CHILDREN HOME FOR BOYS - YSR KADAPA', category: 'Government Home' },
+      { name: 'GOVT. CHILDREN HOME FOR BOYS - TIRUPATHI', category: 'Government Home' },
+      { name: 'GOVT. OBSERVATION HOME FOR BOYS - VISAKHAPATNAM', category: 'Government Home' },
+      { name: 'GOVT. OBSERVATION HOME FOR BOYS - Rajahmundry', category: 'Government Home' },
+      { name: 'GOVT. OBSERVATION HOME FOR BOYS (Ext) - Eluru', category: 'Government Home' },
+      { name: 'GOVT. OBSERVATION HOME FOR BOYS - Vijayawada', category: 'Government Home' },
+      { name: 'GOVT. OBSERVATION HOME FOR BOYS - Tirupathi', category: 'Government Home' },
+      { name: 'GOVT. OBSERVATION HOME FOR BOYS (Ext) - YSR Kadapa', category: 'Government Home' },
+      { name: 'GOVT. OBSERVATION HOME FOR BOYS - Kurnool', category: 'Government Home' },
+      { name: 'GOVT. OBSERVATION HOME FOR BOYS - Ananthapuramu', category: 'Government Home' },
+      { name: 'GOVT. Special HOME FOR BOYS - VISAKHAPATNAM', category: 'Government Home' },
+      { name: 'GOVT. Special HOME FOR BOYS - Tirupathi', category: 'Government Home' },
+      { name: 'GOVT. Spl cum CHILDREN & Observation HOME FOR Girls - VISAKHAPATNAM', category: 'Government Home' },
+      { name: 'GOVT. Spl cum CHILDREN & Observation HOME FOR Girls - Tirupathi', category: 'Government Home' },
+      // 7 NGO Run Open Shelters
+      { name: 'Shanti Welfare, Open Shelter for Boys, Kovvur, East Godavari', category: 'NGO Run Open Shelter' },
+      { name: 'RIDES, Open Shelter for Boys, Nuzvidu, Eluru', category: 'NGO Run Open Shelter' },
+      { name: 'RIDES, Open Shelter for Girls, Nuzvidu, Eluru', category: 'NGO Run Open Shelter' },
+      { name: 'JMJ Open Shelter for Girls, Vijayawada, NTR', category: 'NGO Run Open Shelter' },
+      { name: 'SKCV Open Shelter for Boys, Vijayawada, NTR', category: 'NGO Run Open Shelter' },
+      { name: 'Navajeevan Balabhavan Open Shelter for Boys, Vijayawada, NTR', category: 'NGO Run Open Shelter' },
+      { name: 'Sri Venkateswara Mahila Mandali, Open Shelter for Boys, Guntur', category: 'NGO Run Open Shelter' }
+    ];
+
+    const params = new URLSearchParams(window.location.search);
+    const MODE = params.get('mode') || '';
+    const HOD_KEY = params.get('key') || '';
+    let IS_HOD = false;
+    let RECORDS = [];
+
+    function getTodayLocal() {
+      const now = new Date();
+      const y = now.getFullYear();
+      const m = String(now.getMonth() + 1).padStart(2, '0');
+      const d = String(now.getDate()).padStart(2, '0');
+      return `${y}-${m}-${d}`;
+    }
+
+    function showMsg(text, isError) {
+      const el = document.getElementById('statusMsg');
+      el.textContent = text;
+      el.className = 'alert ' + (isError ? 'alert-error' : 'alert-success');
+      el.classList.remove('hidden');
+      setTimeout(() => el.classList.add('hidden'), 5000);
+    }
+
+    function showTab(tab) {
+      const tabs = ['form', 'dashboard', 'records'];
+      tabs.forEach(t => {
+        const panel = document.getElementById('tab-' + t);
+        if (panel) panel.classList.toggle('hidden', t !== tab);
+      });
+      document.querySelectorAll('.tab-btn').forEach(btn => {
+        btn.classList.toggle('active', btn.dataset.tab === tab);
+      });
+      if (tab === 'dashboard' && IS_HOD) renderDashboard();
+      if (tab === 'records' && IS_HOD) renderRecords();
+    }
+
+    function toggleCategory() {
+      const cat = document.querySelector('input[name="category"]:checked')?.value;
+      if (!cat) return;
+      document.getElementById('dynamicFields').classList.remove('hidden');
+
+      const sel = document.getElementById('institution');
+      sel.innerHTML = '<option value="">-- Select Institution --</option>';
+      INSTITUTIONS.filter(i => i.category === cat).forEach(i => {
+        const opt = document.createElement('option');
+        opt.value = i.name;
+        opt.textContent = i.name;
+        sel.appendChild(opt);
+      });
+
+      if (cat === 'Government Home') {
+        document.getElementById('lblInstitution').innerHTML = '3. Government Home Name <span class="req">*</span>';
+        document.getElementById('lblTotal').innerHTML = '4. Total Population today <span class="req">*</span>';
+        document.getElementById('lblAdmitted').innerHTML = '5. No. of Children admission - Yesterday <span class="req">*</span>';
+        document.getElementById('lblReleased').innerHTML = '6. No. of Children released on bail - Yesterday <span class="req">*</span>';
+        document.getElementById('lblRemarks').textContent = '7. Government Home Remarks';
+      } else {
+        document.getElementById('lblInstitution').innerHTML = '8. NGO Open Shelter Name <span class="req">*</span>';
+        document.getElementById('lblTotal').innerHTML = '9. Total Children present in Open Shelter today <span class="req">*</span>';
+        document.getElementById('lblAdmitted').innerHTML = '10. No. of Children admitted / brought - Yesterday <span class="req">*</span>';
+        document.getElementById('lblReleased').innerHTML = '11. No. of Children restored / released - Yesterday <span class="req">*</span>';
+        document.getElementById('lblRemarks').textContent = '12. Open Shelter Remarks';
+      }
+    }
+
+    function prefillEntry(category, name) {
+      showTab('form');
+      const radio = document.querySelector(`input[name="category"][value="${category}"]`);
+      if (radio) {
+        radio.checked = true;
+        toggleCategory();
+        document.getElementById('institution').value = name;
+        const dashDate = document.getElementById('dashDate').value;
+        document.getElementById('entryDate').value = dashDate || getTodayLocal();
+      }
+    }
+
+    function handleSubmit(e) {
+      e.preventDefault();
+      if (API_URL.includes('YOUR_DEPLOYMENT_ID')) {
+        showMsg('Please configure API_URL in index.html first.', true);
+        return;
+      }
+
+      const btn = document.getElementById('submitBtn');
+      btn.disabled = true;
+      btn.textContent = 'Submitting...';
+
+      const payload = {
+        date: document.getElementById('entryDate').value,
+        email: document.getElementById('email').value.trim(),
+        category: document.querySelector('input[name="category"]:checked').value,
+        institution: document.getElementById('institution').value,
+        total: document.getElementById('total').value,
+        admitted: document.getElementById('admitted').value,
+        released: document.getElementById('released').value,
+        remarks: document.getElementById('remarks').value.trim()
+      };
+
+      fetch(API_URL, {
+        method: 'POST',
+        headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+        body: JSON.stringify(payload)
+      })
+        .then(res => res.json())
+        .then(data => {
+          btn.disabled = false;
+          btn.textContent = 'Submit Daily Data';
+          if (data.success) {
+            showMsg(data.message || 'Data submitted successfully!', false);
+            document.getElementById('entryForm').reset();
+            document.getElementById('dynamicFields').classList.add('hidden');
+            document.getElementById('entryDate').value = getTodayLocal();
+            if (IS_HOD) loadHodData();
+          } else {
+            showMsg('Submission failed: ' + (data.message || 'Unknown error'), true);
+          }
+        })
+        .catch(err => {
+          btn.disabled = false;
+          btn.textContent = 'Submit Daily Data';
+          showMsg('Network error: ' + err.message, true);
+        });
+    }
+
+    function loadHodData() {
+      if (!HOD_KEY || API_URL.includes('YOUR_DEPLOYMENT_ID')) return;
+      const url = `${API_URL}?mode=hod&key=${encodeURIComponent(HOD_KEY)}`;
+      fetch(url)
+        .then(res => res.json())
+        .then(data => {
+          if (data.isHod) {
+            IS_HOD = true;
+            document.querySelectorAll('.hod-only').forEach(el => el.classList.remove('hidden'));
+            RECORDS = Array.isArray(data.records) ? data.records : [];
+            if (!document.getElementById('dashDate').value) {
+              document.getElementById('dashDate').value = data.today || getTodayLocal();
+            }
+            renderDashboard();
+            renderRecords();
+          } else {
+            showMsg('Invalid HOD key. Showing Public Entry Form only.', true);
+          }
+        })
+        .catch(err => showMsg('Could not load HOD data: ' + err.message, true));
+    }
+
+    function renderDashboard() {
+      const dateFilter = document.getElementById('dashDate').value;
+      const catFilter = document.getElementById('dashCategory').value;
+      const statusFilter = document.getElementById('dashStatus').value;
+
+      const dayRecords = RECORDS.filter(r => r.date === dateFilter);
+      const latestByInst = {};
+      dayRecords.forEach(r => {
+        if (!latestByInst[r.institution]) latestByInst[r.institution] = r;
+      });
+
+      const list = INSTITUTIONS.filter(i => catFilter === 'ALL' || i.category === catFilter);
+      let submittedCount = 0;
+      let totalStrength = 0;
+
+      const tbody = document.getElementById('dashBody');
+      tbody.innerHTML = '';
+
+      list.forEach((inst, idx) => {
+        const rec = latestByInst[inst.name];
+        const status = rec ? 'Submitted' : 'Not Submitted';
+        if (rec) {
+          submittedCount++;
+          totalStrength += Number(rec.total || 0);
+        }
+        if (statusFilter !== 'ALL' && statusFilter !== status) return;
+
+        const tr = document.createElement('tr');
+        tr.innerHTML = `
+          <td>${idx + 1}</td>
+          <td>${inst.name}</td>
+          <td>${inst.category}</td>
+          <td><span class="badge ${rec ? 'badge-ok' : 'badge-pending'}">${status}</span></td>
+          <td>${rec ? rec.total : '-'}</td>
+          <td>${rec ? rec.admitted : '-'}</td>
+          <td>${rec ? rec.released : '-'}</td>
+          <td>${rec ? 'Done' : `<button class="btn btn-primary" style="padding:5px 10px;font-size:0.8rem;" onclick="prefillEntry('${inst.category}','${inst.name.replace(/'/g, "\\'")}')">Fill Entry</button>`}</td>
+        `;
+        tbody.appendChild(tr);
+      });
+
+      const totalCount = list.length;
+      const pct = totalCount ? Math.round((submittedCount / totalCount) * 100) : 0;
+      document.getElementById('kpiTotal').textContent = totalCount;
+      document.getElementById('kpiSub').textContent = submittedCount;
+      document.getElementById('kpiPend').textContent = totalCount - submittedCount;
+      document.getElementById('kpiStrength').textContent = totalStrength;
+      document.getElementById('progressPct').textContent = pct + '%';
+      document.getElementById('progressFill').style.width = pct + '%';
+    }
+
+    function renderRecords() {
+      const q = document.getElementById('recSearch').value.toLowerCase();
+      const d = document.getElementById('recDate').value;
+      const tbody = document.getElementById('recBody');
+      tbody.innerHTML = '';
+
+      RECORDS
+        .filter(r => !d || r.date === d)
+        .filter(r => !q || (r.institution + ' ' + r.email + ' ' + r.remarks).toLowerCase().includes(q))
+        .forEach(r => {
+          const tr = document.createElement('tr');
+          tr.innerHTML = `
+            <td>${r.date}</td>
+            <td>${r.email}</td>
+            <td>${r.category}</td>
+            <td>${r.institution}</td>
+            <td>${r.total}</td>
+            <td>${r.admitted}</td>
+            <td>${r.released}</td>
+            <td>${r.remarks}</td>
+          `;
+          tbody.appendChild(tr);
+        });
+    }
+
+    function exportCSV() {
+      const headers = ['Date', 'Email', 'Category', 'Institution Name', 'Total', 'Admitted', 'Released', 'Remarks'];
+      const rows = RECORDS.map(r => [r.date, r.email, r.category, r.institution, r.total, r.admitted, r.released, r.remarks]);
+      const csv = [headers, ...rows].map(row => row.map(v => `"${String(v).replace(/"/g, '""')}"`).join(',')).join('\n');
+      const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = 'daily_childrens_data.csv';
+      a.click();
+    }
+
+    // Init
+    document.getElementById('entryDate').value = getTodayLocal();
+    if (API_URL.includes('YOUR_DEPLOYMENT_ID')) {
+      document.getElementById('configWarning').classList.remove('hidden');
+    }
+    if (MODE === 'hod' && HOD_KEY) {
+      loadHodData();
+    }
+  </script>
+</body>
+</html>
